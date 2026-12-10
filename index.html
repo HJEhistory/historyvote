@@ -33,19 +33,60 @@ button.btn-danger{background:#fef2f2;border-color:#f3b5b5;color:var(--danger)}
 .swatch{width:30px;height:30px;border-radius:50%;padding:0;border:2px solid #d5d9df}
 .swatch.selected{outline:3px solid #315f91;outline-offset:2px}
 label{font-size:13px;font-weight:600;display:block;margin:12px 0 6px}
+.req{color:var(--danger);margin-left:2px}
 input[type=range]{width:100%;accent-color:#315f91}
 input[type=text],input[type=password]{width:100%;border:1px solid #d8dee7;border-radius:8px;padding:9px 11px;font:inherit;font-size:14px;background:#fff}
 input[type=text]:focus,input[type=password]:focus{outline:2px solid #315f9133;border-color:#315f91}
 .hint{font-size:12px;color:#778195;line-height:1.5}
 
-/* 전시장 및 전체화면 스타일 */
+/* 강물처럼 흐르는 전시장 무대 */
 .gallery-panel{position:relative}
 .gallery-head-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.stage{height:430px;position:relative;overflow:hidden;border-radius:12px;background:radial-gradient(ellipse at 50% 100%,#cce8d7,#dcecf5 65%,#eee9f8)}
-.float-card{position:absolute;width:120px;background:#fff;padding:6px;border-radius:10px;box-shadow:0 6px 18px #1d304022;animation:float 7s ease-in-out infinite}
-.float-card img{width:100%;display:block;border-radius:4px}
-.float-card small{display:block;text-align:center;font-size:10px;color:#526176;padding-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@keyframes float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-24px) rotate(4deg)}}
+.stage{
+  height:450px;
+  position:relative;
+  overflow:hidden;
+  border-radius:14px;
+  background:
+    radial-gradient(circle at 20% 20%, #ffffff88 0%, transparent 45%),
+    linear-gradient(180deg, #e4f1f8 0%, #d5ebf2 48%, #bfe0ea 100%);
+  box-shadow:inset 0 2px 14px #1d4e6618;
+}
+.river-wave{
+  position:absolute;
+  left:-10%;
+  width:120%;
+  height:56px;
+  border-radius:50%;
+  background:#ffffff36;
+  pointer-events:none;
+  animation:waveDrift 12s ease-in-out infinite;
+}
+@keyframes waveDrift{
+  0%,100%{transform:translateX(-2%) scaleY(1)}
+  50%{transform:translateX(2%) scaleY(1.15)}
+}
+
+.river-item{
+  position:absolute;
+  top:0;
+  left:0;
+  width:132px;
+  background:#fff;
+  padding:5px;
+  border-radius:10px;
+  box-shadow:0 8px 20px #16364928;
+  cursor:pointer;
+  will-change:transform;
+}
+.river-item img{
+  width:100%;
+  aspect-ratio:720/920;
+  object-fit:contain;
+  background:var(--paper);
+  display:block;
+  border-radius:5px;
+}
 
 .gallery-panel:fullscreen,
 .gallery-panel:-webkit-full-screen{
@@ -54,7 +95,7 @@ input[type=text]:focus,input[type=password]:focus{outline:2px solid #315f9133;bo
   padding:20px 24px;
   display:flex;
   flex-direction:column;
-  background:#f8fafc;
+  background:#eaf4f8;
 }
 .gallery-panel:fullscreen .stage,
 .gallery-panel:-webkit-full-screen .stage{
@@ -62,15 +103,22 @@ input[type=text]:focus,input[type=password]:focus{outline:2px solid #315f9133;bo
   height:auto;
   min-height:0;
 }
-.gallery-panel:fullscreen .float-card,
-.gallery-panel:-webkit-full-screen .float-card{
-  width:clamp(150px,14vw,240px);
-  padding:8px;
+.gallery-panel:fullscreen .river-item,
+.gallery-panel:-webkit-full-screen .river-item{
+  width:clamp(160px,15vw,250px);
+  padding:7px;
 }
-.gallery-panel:fullscreen .float-card small,
-.gallery-panel:-webkit-full-screen .float-card small{
-  font-size:12px;
-  padding-top:6px;
+.gallery-panel:fullscreen .modal-box,
+.gallery-panel:-webkit-full-screen .modal-box{
+  max-width:min(720px,90vw);
+  padding:18px;
+}
+.gallery-panel:fullscreen .modal-box img,
+.gallery-panel:-webkit-full-screen .modal-box img{
+  max-height:76vh;
+  width:auto;
+  max-width:100%;
+  margin:0 auto;
 }
 
 /* 관리자 잠금 & 관리 목록 */
@@ -108,6 +156,7 @@ input[type=text]:focus,input[type=password]:focus{outline:2px solid #315f9133;bo
 @media(max-width:760px){
   main{grid-template-columns:1fr;padding:10px}
   .stage{height:380px}
+  .river-item{width:104px}
   .art-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
@@ -137,8 +186,8 @@ input[type=text]:focus,input[type=password]:focus{outline:2px solid #315f9133;bo
     <label for="brush">붓 크기: <span id="brushVal">12</span></label>
     <input id="brush" type="range" min="2" max="40" value="12">
 
-    <label for="submitterName">제출자 이름</label>
-    <input id="submitterName" type="text" maxlength="30" placeholder="예: 홍길동 (미입력 시 '익명 참여자')">
+    <label for="submitterName">제출자 이름 <span class="req">*</span></label>
+    <input id="submitterName" type="text" maxlength="30" placeholder="이름을 꼭 입력해주세요 (필수)" required>
 
     <button class="primary" id="submit">📤 포스터 제출하기</button>
     <p class="hint" id="message" role="status">이름을 입력하고 그림을 그린 뒤 제출하면 관리자 확인 후 전시장에 게시됩니다.</p>
@@ -148,8 +197,8 @@ input[type=text]:focus,input[type=password]:focus{outline:2px solid #315f9133;bo
     <h2>체험 안내</h2>
     <p class="hint">
       ① 포스터 전체 공간에 자유롭게 그림을 그려보세요.<br>
-      ② 제출자 이름을 적고 제출 버튼을 눌러주세요.<br>
-      ③ 관리자가 승인해 게시한 그림만 전시장에 공개됩니다.
+      ② <strong>제출자 이름(필수)</strong>을 입력한 뒤 제출 버튼을 눌러주세요.<br>
+      ③ 관리자가 승인해 게시한 그림만 전시장에 흐르듯 공개됩니다.
     </p>
     <p class="hint" style="margin-top:20px">※ 박물관 교육용 가상 선거 체험입니다. 실제 후보자·정당과 무관합니다.</p>
   </aside>
@@ -161,7 +210,7 @@ input[type=text]:focus,input[type=password]:focus{outline:2px solid #315f9133;bo
       <div class="admin-head">
         <div>
           <h2>✨ 상상 포스터 전시장</h2>
-          <p class="hint" style="margin:0">관리자가 게시한 작품들이 실시간으로 표시됩니다. (단축키: F 전체화면 / ESC 종료)</p>
+          <p class="hint" style="margin:0">게시된 그림들이 강물처럼 지나갑니다. 그림을 누르면 크게 볼 수 있어요. (단축키: F 전체화면 / ESC 종료)</p>
         </div>
         <div class="gallery-head-right">
           <span class="hint" id="count" style="font-weight:700">전시 작품 0개</span>
@@ -169,9 +218,9 @@ input[type=text]:focus,input[type=password]:focus{outline:2px solid #315f9133;bo
         </div>
       </div>
       <div class="stage" id="stage">
-        <div style="position:absolute;top:12px;left:15px">☁️</div>
-        <div style="position:absolute;top:42px;right:18px">☁️</div>
-        <div style="position:absolute;bottom:12px;width:100%;text-align:center;font-size:12px;color:#49656c">우리의 생각이 모이는 곳</div>
+        <div class="river-wave" style="top:18%;animation-delay:0s"></div>
+        <div class="river-wave" style="top:48%;animation-delay:-4s"></div>
+        <div class="river-wave" style="top:76%;animation-delay:-8s"></div>
         <div id="floating"></div>
       </div>
     </section>
@@ -289,19 +338,33 @@ function applyRouteMode() {
 applyRouteMode();
 window.addEventListener('hashchange', applyRouteMode);
 
-// 작품 전시장 전체화면 제어
+// 작품 전시장 전체화면 제어 & 모달 위치 동기화
 const galleryPanel = document.getElementById('galleryPanel');
 const fullscreenBtn = document.getElementById('fullscreenBtn');
+const modal = document.getElementById('previewModal');
 
 function isGalleryFullscreen() {
   const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
   return fsEl === galleryPanel;
 }
 
+function syncModalContainerWithFullscreen() {
+  if (isGalleryFullscreen()) {
+    if (modal.parentElement !== galleryPanel) {
+      galleryPanel.appendChild(modal);
+    }
+  } else {
+    if (modal.parentElement !== document.body) {
+      document.body.appendChild(modal);
+    }
+  }
+}
+
 function updateFullscreenButton() {
   const active = isGalleryFullscreen();
   fullscreenBtn.textContent = active ? '✕ 전체화면 닫기' : '⛶ 전체화면';
   fullscreenBtn.classList.toggle('active', active);
+  syncModalContainerWithFullscreen();
 }
 
 async function toggleGalleryFullscreen() {
@@ -332,6 +395,10 @@ document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
 document.addEventListener('keydown', e => {
   const tag = document.activeElement && document.activeElement.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if (e.key === 'Escape' && modal.classList.contains('open')) {
+    modal.classList.remove('open');
+    return;
+  }
   if (e.key.toLowerCase() === 'f' && isAdminGalleryMode()) {
     e.preventDefault();
     toggleGalleryFullscreen();
@@ -488,8 +555,14 @@ document.getElementById('reset').onclick = () => {
 };
 
 document.getElementById('submit').onclick = async () => {
-  const rawName = document.getElementById('submitterName').value.trim();
-  const author = rawName || '익명 참여자';
+  const nameInput = document.getElementById('submitterName');
+  const author = nameInput.value.trim();
+  if (!author) {
+    nameInput.focus();
+    document.getElementById('message').textContent = '제출자 이름은 필수 입력 항목입니다. 이름을 입력해주세요!';
+    return;
+  }
+
   const id = 'art_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
   const newItem = {
     id,
@@ -503,7 +576,7 @@ document.getElementById('submit').onclick = async () => {
   document.getElementById('submit').disabled = true;
   try {
     await set(ref(db, `posters/${id}`), newItem);
-    document.getElementById('submitterName').value = '';
+    nameInput.value = '';
     document.getElementById('message').textContent = `${author}님의 포스터가 제출되었어요! 관리자 확인 후 전시장에 게시됩니다.`;
   } catch (err) {
     console.error(err);
@@ -514,11 +587,11 @@ document.getElementById('submit').onclick = async () => {
 };
 
 // 확대 모달
-const modal = document.getElementById('previewModal');
 function openModal(item) {
-  document.getElementById('modalTitle').textContent = `작품 #${item.seq} · ${item.author || '익명 참여자'}`;
+  syncModalContainerWithFullscreen();
+  document.getElementById('modalTitle').textContent = `작품 #${item.seq} · ${item.author}`;
   document.getElementById('modalMeta').textContent =
-    `제출자: ${item.author || '익명 참여자'} · 제출: ${formatTime(item.createdAt)}${item.publishedAt ? ' · 게시: ' + formatTime(item.publishedAt) : ''}`;
+    `제출자: ${item.author} · 제출: ${formatTime(item.createdAt)}${item.publishedAt ? ' · 게시: ' + formatTime(item.publishedAt) : ''}`;
   document.getElementById('modalImg').src = item.src;
   document.getElementById('modalStatus').textContent = item.status === 'published' ? '상태: 전시장 게시 중' : '상태: 게시 대기 중';
   modal.classList.add('open');
@@ -526,29 +599,97 @@ function openModal(item) {
 document.getElementById('closeModal').onclick = () => modal.classList.remove('open');
 modal.onclick = e => { if (e.target === modal) modal.classList.remove('open'); };
 
-// 전시장 렌더링
-function renderGallery() {
-  const published = items.filter(it => it.status === 'published');
+// 강물처럼 흘러가는 전시장 애니메이션 루프
+let riverNodes = [];
+let rafId = null;
+let lastFrameTime = 0;
+
+function rebuildRiverNodes(published) {
   const box = document.getElementById('floating');
   box.innerHTML = '';
+  riverNodes = [];
+
+  if (!published.length) return;
+
+  const stageEl = document.getElementById('stage');
+  const stageW = stageEl.clientWidth || 800;
+  const stageH = stageEl.clientHeight || 450;
+
   published.forEach((it, i) => {
-    const card = document.createElement('div');
-    card.className = 'float-card';
-    card.style.left = (3 + (i * 23) % 76) + '%';
-    card.style.top = (8 + (i * 31) % 65) + '%';
-    card.style.animationDelay = (-i * 1.2) + 's';
+    const el = document.createElement('div');
+    el.className = 'river-item';
+    el.title = '클릭하여 크게 보기';
     const im = document.createElement('img');
     im.src = it.src;
-    im.alt = `전시 포스터 #${it.seq} (${it.author || '익명 참여자'})`;
-    im.style.cursor = 'pointer';
-    im.onclick = () => openModal(it);
-    const cap = document.createElement('small');
-    cap.textContent = `#${it.seq} ${it.author || '익명 참여자'}`;
-    card.append(im, cap);
-    box.append(card);
+    im.alt = '전시 포스터 그림';
+    el.append(im);
+    el.onclick = () => openModal(it);
+    box.append(el);
+
+    const cardW = el.offsetWidth || 132;
+    const cardH = el.offsetHeight || 175;
+    const laneCount = 3;
+    const laneIndex = i % laneCount;
+    const usableH = Math.max(cardH + 20, stageH - cardH - 24);
+    const baseY = 12 + (laneIndex + 0.5) * (usableH / laneCount) - cardH * 0.5;
+    const clampedY = Math.max(10, Math.min(stageH - cardH - 10, baseY));
+
+    const spanW = stageW + cardW + 80;
+    const xPos = -cardW - 40 + ((i * 210) % Math.max(spanW, 240));
+    const speed = 42 + (i % 4) * 11;
+
+    riverNodes.push({
+      el,
+      x: xPos,
+      baseY: clampedY,
+      speed,
+      bobAmp: 7 + (i % 3) * 3.5,
+      bobFreq: 1.4 + (i % 3) * 0.35,
+      tiltAmp: 3.5,
+      phase: i * 1.15
+    });
   });
+}
+
+function stepRiver(now) {
+  if (!lastFrameTime) lastFrameTime = now;
+  const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+  lastFrameTime = now;
+
+  const stageEl = document.getElementById('stage');
+  if (stageEl && riverNodes.length) {
+    const stageW = stageEl.clientWidth || 800;
+    const t = now / 1000;
+
+    riverNodes.forEach(node => {
+      const cardW = node.el.offsetWidth || 132;
+      node.x += node.speed * dt;
+      if (node.x > stageW + 40) {
+        node.x = -cardW - 40;
+      }
+      const bobY = Math.sin(t * node.bobFreq + node.phase) * node.bobAmp;
+      const rot = Math.sin(t * 1.1 + node.phase) * node.tiltAmp;
+      node.el.style.transform = `translate3d(${node.x.toFixed(1)}px, ${(node.baseY + bobY).toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+    });
+  }
+
+  rafId = requestAnimationFrame(stepRiver);
+}
+
+if (!rafId) {
+  rafId = requestAnimationFrame(stepRiver);
+}
+window.addEventListener('resize', () => {
+  const published = items.filter(it => it.status === 'published');
+  rebuildRiverNodes(published);
+});
+
+// 전시장 렌더링 (게시된 그림만, 텍스트 없이 그림만 표시)
+function renderGallery() {
+  const published = items.filter(it => it.status === 'published');
   document.getElementById('count').textContent = '전시 작품 ' + published.length + '개';
   document.getElementById('publishedCountText').textContent = published.length;
+  rebuildRiverNodes(published);
 }
 
 // 관리자 렌더링
@@ -600,7 +741,7 @@ function renderAdmin() {
 
       const authorEl = document.createElement('div');
       authorEl.className = 'author-name';
-      authorEl.textContent = `제출자: ${it.author || '익명 참여자'}`;
+      authorEl.textContent = `제출자: ${it.author}`;
 
       const meta = document.createElement('div');
       meta.className = 'hint';
@@ -655,7 +796,7 @@ function renderAdmin() {
 
       const authorEl = document.createElement('div');
       authorEl.className = 'author-name';
-      authorEl.textContent = `제출자: ${it.author || '익명 참여자'}`;
+      authorEl.textContent = `제출자: ${it.author}`;
 
       const meta = document.createElement('div');
       meta.className = 'hint';
