@@ -13,7 +13,8 @@ header h1{margin:0;font-size:clamp(20px,4vw,28px)}
 header p{margin:6px 0 0;color:#687386;font-size:13px}
 .sync-pill{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;background:#dcfce7;color:#166534}
 .sync-pill.err{background:#fef2f2;color:#b91c1c}
-main{max-width:1040px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.65fr);gap:16px}
+main{max-width:1080px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.65fr);gap:16px}
+main.single-col{grid-template-columns:1fr}
 .panel{background:#fff;border:1px solid #e1e5eb;border-radius:16px;padding:14px;box-shadow:0 3px 14px #17243a0a}
 h2{font-size:16px;margin:0 0 12px}
 h3{font-size:14px;margin:0}
@@ -36,41 +37,38 @@ input[type=range]{width:100%;accent-color:#315f91}
 input[type=text],input[type=password]{width:100%;border:1px solid #d8dee7;border-radius:8px;padding:9px 11px;font:inherit;font-size:14px;background:#fff}
 input[type=text]:focus,input[type=password]:focus{outline:2px solid #315f9133;border-color:#315f91}
 .hint{font-size:12px;color:#778195;line-height:1.5}
-.view{display:none}
-.view.show{display:block}
-.stage{height:460px;position:relative;overflow:hidden;border-radius:12px;background:radial-gradient(ellipse at 50% 100%,#cce8d7,#dcecf5 65%,#eee9f8)}
+
+/* 전시장 */
+.stage{height:430px;position:relative;overflow:hidden;border-radius:12px;background:radial-gradient(ellipse at 50% 100%,#cce8d7,#dcecf5 65%,#eee9f8)}
 .float-card{position:absolute;width:120px;background:#fff;padding:6px;border-radius:10px;box-shadow:0 6px 18px #1d304022;animation:float 7s ease-in-out infinite}
 .float-card img{width:100%;display:block;border-radius:4px}
 .float-card small{display:block;text-align:center;font-size:10px;color:#526176;padding-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-24px) rotate(4deg)}}
-.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
-.tabs button{flex:1;min-width:120px}
-.badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;font-size:11px;background:#315f91;color:#fff;margin-left:5px}
 
-/* 관리자 잠금 화면 */
-.lock-card{max-width:380px;margin:24px auto;border:1px solid #e1e6ee;border-radius:14px;padding:20px;background:#fafbfd;text-align:center}
+/* 관리자 잠금 & 관리 목록 */
+.lock-card{max-width:380px;margin:20px auto;border:1px solid #e1e6ee;border-radius:14px;padding:20px;background:#fafbfd;text-align:center}
 .lock-row{display:flex;gap:8px;margin-top:12px}
-.pin-change-box{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed #dde3ec}
+.lock-row input{flex:1}
+.pin-change-box{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 14px;padding-top:10px;border-top:1px dashed #dde3ec}
 .pin-change-box input{width:140px;padding:7px 9px;font-size:13px}
-
-/* 관리자 페이지 스타일 */
-.admin-section{border:1px solid #e6ebf2;border-radius:12px;padding:12px;margin-bottom:16px;background:#fafbfd}
+.admin-section{border:1px solid #e6ebf2;border-radius:12px;padding:12px;margin-top:14px;background:#fafbfd}
 .admin-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .admin-actions{display:flex;flex-wrap:wrap;gap:6px}
 .art-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-.art-card{position:relative;background:#fff;border:1.5px solid #dce2ea;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.art-card{background:#fff;border:1.5px solid #dce2ea;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}
 .art-card.selected{border-color:#315f91;background:#f2f7fd;box-shadow:0 0 0 2px #315f9126}
 .art-card.published{border-color:#8fd1ad}
 .art-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;color:#64748b}
-.art-top label{margin:0;display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-size:12px;color:#26344a}
+.art-top label{margin:0;display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-size:12px;font-weight:700;color:#26344a}
 .art-card img{width:100%;aspect-ratio:720/920;object-fit:contain;background:var(--paper);border:1px solid #ece6d8;border-radius:6px;cursor:pointer}
 .author-name{font-size:12px;font-weight:700;color:#26344a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .status-pill{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px}
 .status-pill.pending{background:#fef3c7;color:#92400e}
 .status-pill.live{background:#dcfce7;color:#166534}
-.art-btns{display:flex;gap:4px;flex-wrap:wrap}
+.art-btns{display:flex;gap:4px}
 .art-btns button{padding:5px 7px;font-size:11px;border-radius:7px;flex:1}
 .empty-box{text-align:center;padding:24px 12px;color:#778195;font-size:13px;background:#fff;border:1px dashed #d8dee7;border-radius:10px}
+.stack{display:flex;flex-direction:column;gap:16px}
 
 /* 확대 모달 */
 .modal{position:fixed;inset:0;background:#0f172a88;display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
@@ -79,99 +77,104 @@ input[type=text]:focus,input[type=password]:focus{outline:2px solid #315f9133;bo
 .modal-box img{width:100%;display:block;border-radius:8px;background:var(--paper)}
 .modal-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
 
-@media(max-width:720px){
+@media(max-width:760px){
   main{grid-template-columns:1fr;padding:10px}
-  .stage{height:400px}
+  .stage{height:380px}
   .art-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
 </head>
 <body>
 <header>
-  <h1>🗳️ 우리들의 선거 포스터 만들기</h1>
-  <p>포스터 전체를 나만의 그림과 색깔로 자유롭게 꾸며보세요.</p>
+  <h1 id="pageTitle">🗳️ 우리들의 선거 포스터 만들기</h1>
+  <p id="pageSub">포스터 전체를 나만의 그림과 색깔로 자유롭게 꾸며보세요.</p>
   <span class="sync-pill" id="syncStatus">Firebase Realtime DB 연결 중...</span>
 </header>
 
-<main>
-  <section class="panel">
-    <div class="tabs">
-      <button id="drawTab" class="active">🎨 포스터 꾸미기</button>
-      <button id="galleryTab">✨ 작품 전시장 <span class="badge" id="liveBadge">0</span></button>
-      <button id="adminTab">🔒 관리자 페이지 <span class="badge" id="pendingBadge" style="background:#b45309">0</span></button>
+<main id="mainLayout">
+  <!-- [A] 작품 만들기 전용 화면 (기본 주소에서 표시) -->
+  <section class="panel" id="createSection">
+    <h2>나만의 포스터</h2>
+    <div class="poster-wrap">
+      <canvas id="poster" width="720" height="920" aria-label="선거 포스터 색칠 캔버스"></canvas>
     </div>
-
-    <!-- 1. 그리기 화면 -->
-    <div id="drawView" class="view show">
-      <h2>나만의 포스터</h2>
-      <div class="poster-wrap">
-        <canvas id="poster" width="720" height="920" aria-label="선거 포스터 색칠 캔버스"></canvas>
-      </div>
-      <div class="toolbar">
-        <button id="pen" class="active">🖌️ 색칠하기</button>
-        <button id="eraser">지우개</button>
-        <button id="undo">↶ 되돌리기</button>
-        <button id="reset">도안 초기화</button>
-      </div>
-      <label>색상 선택</label>
-      <div class="colors" id="colors"></div>
-      <label for="brush">붓 크기: <span id="brushVal">12</span></label>
-      <input id="brush" type="range" min="2" max="40" value="12">
-
-      <label for="submitterName">제출자 이름</label>
-      <input id="submitterName" type="text" maxlength="30" placeholder="예: 홍길동 (미입력 시 '익명 참여자')">
-
-      <button class="primary" id="submit">📤 포스터 제출하기 (관리자 검토)</button>
-      <p class="hint" id="message" role="status">이름을 입력하고 그림을 그린 뒤 제출하면 관리자 확인 후 전시장에 게시됩니다.</p>
+    <div class="toolbar">
+      <button id="pen" class="active">🖌️ 색칠하기</button>
+      <button id="eraser">지우개</button>
+      <button id="undo">↶ 되돌리기</button>
+      <button id="reset">도안 초기화</button>
     </div>
+    <label>색상 선택</label>
+    <div class="colors" id="colors"></div>
+    <label for="brush">붓 크기: <span id="brushVal">12</span></label>
+    <input id="brush" type="range" min="2" max="40" value="12">
 
-    <!-- 2. 전시장 화면 (게시된 그림만 표시) -->
-    <div id="galleryView" class="view">
-      <h2>✨ 상상 포스터 전시장</h2>
-      <p class="hint">관리자가 선택한 게시 작품들이 화면에서 둥둥 떠다녀요.</p>
+    <label for="submitterName">제출자 이름</label>
+    <input id="submitterName" type="text" maxlength="30" placeholder="예: 홍길동 (미입력 시 '익명 참여자')">
+
+    <button class="primary" id="submit">📤 포스터 제출하기</button>
+    <p class="hint" id="message" role="status">이름을 입력하고 그림을 그린 뒤 제출하면 관리자 확인 후 전시장에 게시됩니다.</p>
+  </section>
+
+  <aside class="panel" id="createGuideAside">
+    <h2>체험 안내</h2>
+    <p class="hint">
+      ① 포스터 전체 공간에 자유롭게 그림을 그려보세요.<br>
+      ② 제출자 이름을 적고 제출 버튼을 눌러주세요.<br>
+      ③ 관리자가 승인해 게시한 그림만 전시장에 공개됩니다.
+    </p>
+    <p class="hint" style="margin-top:20px">※ 박물관 교육용 가상 선거 체험입니다. 실제 후보자·정당과 무관합니다.</p>
+  </aside>
+
+  <!-- [B] 전시장 + 관리자 통합 화면 (#admin 또는 ?mode=admin 접속 시 표시) -->
+  <div id="adminGallerySection" class="stack" style="display:none">
+    <!-- 작품 전시장 -->
+    <section class="panel">
+      <div class="admin-head">
+        <div>
+          <h2>✨ 상상 포스터 전시장</h2>
+          <p class="hint" style="margin:0">관리자가 게시한 작품들이 실시간으로 표시됩니다. 그림을 누르면 크게 볼 수 있습니다.</p>
+        </div>
+        <span class="hint" id="count" style="font-weight:700">전시 작품 0개</span>
+      </div>
       <div class="stage" id="stage">
         <div style="position:absolute;top:12px;left:15px">☁️</div>
         <div style="position:absolute;top:42px;right:18px">☁️</div>
         <div style="position:absolute;bottom:12px;width:100%;text-align:center;font-size:12px;color:#49656c">우리의 생각이 모이는 곳</div>
         <div id="floating"></div>
       </div>
-      <p id="count" class="hint">전시 작품 0개</p>
-      <button id="back">← 포스터 더 만들기</button>
-    </div>
+    </section>
 
-    <!-- 3. 관리자 페이지 -->
-    <div id="adminView" class="view">
-      <!-- 잠금 화면 -->
+    <!-- 관리자 페이지 -->
+    <section class="panel">
       <div id="adminLockScreen" class="lock-card">
-        <div style="font-size:28px">🔐</div>
+        <div style="font-size:30px">🔐</div>
         <h2 style="margin-top:8px">관리자 페이지 잠금</h2>
-        <p class="hint">관리자 PIN을 입력하세요. (기본값: <code>1234</code>)</p>
+        <p class="hint">관리자 접속 코드를 입력하세요.</p>
         <form id="pinForm" class="lock-row">
-          <input id="pinInput" type="password" inputmode="numeric" maxlength="12" placeholder="관리자 PIN 입력" required>
+          <input id="pinInput" type="password" inputmode="numeric" maxlength="12" placeholder="접속 코드 입력" required>
           <button type="submit" class="btn-ok">잠금 해제</button>
         </form>
         <p class="hint" id="pinMessage" style="color:var(--danger);min-height:18px;margin-top:8px"></p>
       </div>
 
-      <!-- 잠금 해제 후 관리자 대시보드 -->
       <div id="adminDashboard" style="display:none">
         <div class="admin-head">
           <div>
             <h2>🛡️ 관리자 페이지</h2>
-            <p class="hint" style="margin:0">제출자 이름과 그림을 확인한 뒤 전시장에 게시하거나 관리하세요.</p>
+            <p class="hint" style="margin:0">제출된 그림을 선택해 전시장에 게시하고, 전체 게시된 그림을 관리할 수 있습니다.</p>
           </div>
           <button id="lockAdminBtn" class="btn-warn">🔒 다시 잠금</button>
         </div>
 
         <div class="pin-change-box">
-          <span class="hint" style="margin:0"><strong>새 PIN 설정:</strong></span>
-          <input id="newPinInput" type="password" maxlength="12" placeholder="4자리 이상 새 PIN">
-          <button id="savePinBtn">PIN 변경</button>
+          <span class="hint" style="margin:0"><strong>새 접속 코드:</strong></span>
+          <input id="newPinInput" type="password" maxlength="12" placeholder="4자리 이상 새 코드">
+          <button id="savePinBtn">코드 변경</button>
           <span class="hint" id="pinChangeMsg" style="margin:0"></span>
         </div>
 
-        <!-- 게시 대기 목록 -->
-        <div class="admin-section" style="margin-top:14px">
+        <div class="admin-section">
           <div class="admin-head">
             <h3>📥 제출된 그림 (게시 선택 대기: <span id="pendingCountText">0</span>개)</h3>
             <div class="admin-actions">
@@ -184,7 +187,6 @@ input[type=text]:focus,input[type=password]:focus{outline:2px solid #315f9133;bo
           <div id="pendingList"></div>
         </div>
 
-        <!-- 전체 게시된 그림 목록 -->
         <div class="admin-section">
           <div class="admin-head">
             <h3>🖼️ 전체 게시된 그림 (<span id="publishedCountText">0</span>개)</h3>
@@ -192,29 +194,11 @@ input[type=text]:focus,input[type=password]:focus{outline:2px solid #315f9133;bo
               <button id="unpublishAll" class="btn-warn">전체 게시 내리기</button>
             </div>
           </div>
-          <p class="hint" style="margin:0 0 10px">이미지를 누르면 크게 볼 수 있습니다. 현재 전시장에 올라간 모든 그림이 표시됩니다.</p>
           <div id="publishedList"></div>
         </div>
       </div>
-    </div>
-  </section>
-
-  <aside class="panel">
-    <h2>체험 및 운영 안내</h2>
-    <p class="hint">
-      ① 제출자 이름을 적고 포스터에 그림을 그려보세요.<br>
-      ② 제출한 그림은 <strong>관리자 페이지(PIN 잠금)</strong>에서 검토 후 게시됩니다.<br>
-      ③ 전시장에는 관리자가 승인해 게시한 작품만 표시됩니다.
-    </p>
-    <hr style="border:0;border-top:1px solid #e6e9ee;margin:16px 0">
-    <h2>연결 정보</h2>
-    <p class="hint">
-      • 프로젝트: <code>vote-3a063</code><br>
-      • 저장소: Firebase Realtime Database (<code>posters</code>)<br>
-      • 여러 기기·태블릿에서 제출하면 실시간으로 관리자 대기열과 전시장에 반영됩니다.
-    </p>
-    <p class="hint" style="margin-top:16px">※ 박물관 교육용 가상 선거 체험입니다. 실제 후보자·정당과 무관합니다.</p>
-  </aside>
+    </section>
+  </div>
 </main>
 
 <!-- 그림 확대 모달 -->
@@ -250,8 +234,34 @@ const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 const postersRef = ref(db, 'posters');
 
-const PIN_STORAGE_KEY = 'vote_admin_pin_v1';
-const DEFAULT_PIN = '1234';
+// 주소에 #admin 또는 ?mode=admin 이 있으면 전시장 + 관리자 모드, 그 외에는 작품 만들기 전용 모드
+function isAdminGalleryMode() {
+  const params = new URLSearchParams(location.search);
+  return location.hash === '#admin' || params.get('mode') === 'admin';
+}
+
+function applyRouteMode() {
+  const adminMode = isAdminGalleryMode();
+  document.getElementById('createSection').style.display = adminMode ? 'none' : 'block';
+  document.getElementById('createGuideAside').style.display = adminMode ? 'none' : 'block';
+  document.getElementById('adminGallerySection').style.display = adminMode ? 'flex' : 'none';
+  document.getElementById('mainLayout').classList.toggle('single-col', adminMode);
+
+  if (adminMode) {
+    document.getElementById('pageTitle').textContent = '✨ 작품 전시장 & 🛡️ 관리자 페이지';
+    document.getElementById('pageSub').textContent = '전시장 실시간 화면과 관리자 게시 관리를 함께 확인할 수 있습니다.';
+  } else {
+    document.getElementById('pageTitle').textContent = '🗳️ 우리들의 선거 포스터 만들기';
+    document.getElementById('pageSub').textContent = '포스터 전체를 나만의 그림과 색깔로 자유롭게 꾸며보세요.';
+  }
+}
+
+applyRouteMode();
+window.addEventListener('hashchange', applyRouteMode);
+
+// 관리자 PIN (기본값 3693)
+const PIN_STORAGE_KEY = 'vote_admin_pin_v2';
+const DEFAULT_PIN = '3693';
 
 function getAdminPin() {
   return localStorage.getItem(PIN_STORAGE_KEY) || DEFAULT_PIN;
@@ -259,10 +269,8 @@ function getAdminPin() {
 function setAdminPin(newPin) {
   localStorage.setItem(PIN_STORAGE_KEY, newPin);
 }
-let isAdminUnlocked = false;
 
-const c = document.getElementById('poster'), x = c.getContext('2d');
-let color = '#e85d75', size = 12, erase = false, drawing = false, history = [];
+let isAdminUnlocked = false;
 let selectedPendingIds = new Set();
 let items = [];
 let nextSeq = 1;
@@ -271,21 +279,19 @@ function recomputeNextSeq() {
   nextSeq = items.reduce((m, it) => Math.max(m, Number(it.seq) || 0), 0) + 1;
 }
 
-function getPendingCount() {
-  return items.filter(it => it.status === 'pending').length;
-}
-
-function syncAdminLockUI() {
-  document.getElementById('adminLockScreen').style.display = isAdminUnlocked ? 'none' : 'block';
-  document.getElementById('adminDashboard').style.display = isAdminUnlocked ? 'block' : 'none';
-  document.getElementById('adminTab').innerHTML =
-    `${isAdminUnlocked ? '🛡️' : '🔒'} 관리자 페이지 <span class="badge" id="pendingBadge" style="background:#b45309">${getPendingCount()}</span>`;
-}
-
 function formatTime(ts) {
   if (!ts) return '-';
   return new Date(ts).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
+
+function syncLockUI() {
+  document.getElementById('adminLockScreen').style.display = isAdminUnlocked ? 'none' : 'block';
+  document.getElementById('adminDashboard').style.display = isAdminUnlocked ? 'block' : 'none';
+}
+
+// 캔버스 그리기
+const c = document.getElementById('poster'), x = c.getContext('2d');
+let color = '#e85d75', size = 12, erase = false, drawing = false, history = [];
 
 const palette = ['#e85d75','#f29c38','#f3d45b','#68ae7c','#4f9fc1','#7774bd','#b47bba','#493e39','#242424','#ffffff'];
 
@@ -419,21 +425,21 @@ document.getElementById('submit').onclick = async () => {
   try {
     await set(ref(db, `posters/${id}`), newItem);
     document.getElementById('submitterName').value = '';
-    document.getElementById('message').textContent = `${author}님의 포스터가 제출되었어요! 관리자 검토 후 게시됩니다.`;
+    document.getElementById('message').textContent = `${author}님의 포스터가 제출되었어요! 관리자 확인 후 전시장에 게시됩니다.`;
   } catch (err) {
     console.error(err);
-    document.getElementById('message').textContent = '제출 중 오류가 발생했습니다. Realtime Database 규칙을 확인해 주세요.';
+    document.getElementById('message').textContent = '제출 중 오류가 발생했습니다. 네트워크/DB 규칙을 확인해 주세요.';
   } finally {
     document.getElementById('submit').disabled = false;
   }
 };
 
-// 모달 열기/닫기
+// 확대 모달
 const modal = document.getElementById('previewModal');
 function openModal(item) {
   document.getElementById('modalTitle').textContent = `작품 #${item.seq} · ${item.author || '익명 참여자'}`;
   document.getElementById('modalMeta').textContent =
-    `제출자: ${item.author || '익명 참여자'} · 제출 시각: ${formatTime(item.createdAt)}${item.publishedAt ? ' · 게시 시각: ' + formatTime(item.publishedAt) : ''}`;
+    `제출자: ${item.author || '익명 참여자'} · 제출: ${formatTime(item.createdAt)}${item.publishedAt ? ' · 게시: ' + formatTime(item.publishedAt) : ''}`;
   document.getElementById('modalImg').src = item.src;
   document.getElementById('modalStatus').textContent = item.status === 'published' ? '상태: 전시장 게시 중' : '상태: 게시 대기 중';
   modal.classList.add('open');
@@ -441,7 +447,7 @@ function openModal(item) {
 document.getElementById('closeModal').onclick = () => modal.classList.remove('open');
 modal.onclick = e => { if (e.target === modal) modal.classList.remove('open'); };
 
-// 전시장 렌더링 (게시된 그림만)
+// 전시장 렌더링
 function renderGallery() {
   const published = items.filter(it => it.status === 'published');
   const box = document.getElementById('floating');
@@ -463,20 +469,18 @@ function renderGallery() {
     box.append(card);
   });
   document.getElementById('count').textContent = '전시 작품 ' + published.length + '개';
-  document.getElementById('liveBadge').textContent = published.length;
   document.getElementById('publishedCountText').textContent = published.length;
 }
 
-// 관리자 페이지 렌더링
+// 관리자 렌더링
 function renderAdmin() {
-  syncAdminLockUI();
+  syncLockUI();
   const pending = items.filter(it => it.status === 'pending');
   const published = items.filter(it => it.status === 'published');
 
   const validPendingIds = new Set(pending.map(p => p.id));
   selectedPendingIds = new Set([...selectedPendingIds].filter(id => validPendingIds.has(id)));
 
-  document.getElementById('pendingBadge').textContent = pending.length;
   document.getElementById('pendingCountText').textContent = pending.length;
 
   const pendingContainer = document.getElementById('pendingList');
@@ -543,7 +547,6 @@ function renderAdmin() {
     pendingContainer.append(grid);
   }
 
-  // 전체 게시된 그림 목록
   const pubContainer = document.getElementById('publishedList');
   pubContainer.innerHTML = '';
   if (published.length === 0) {
@@ -624,7 +627,6 @@ async function deleteByIds(ids) {
   }
 }
 
-// PIN 잠금/해제/변경
 document.getElementById('pinForm').onsubmit = e => {
   e.preventDefault();
   const entered = document.getElementById('pinInput').value;
@@ -634,7 +636,7 @@ document.getElementById('pinForm').onsubmit = e => {
     document.getElementById('pinMessage').textContent = '';
     renderAdmin();
   } else {
-    document.getElementById('pinMessage').textContent = 'PIN이 일치하지 않습니다.';
+    document.getElementById('pinMessage').textContent = '접속 코드가 일치하지 않습니다.';
   }
 };
 
@@ -652,7 +654,7 @@ document.getElementById('savePinBtn').onclick = () => {
   }
   setAdminPin(nextPin);
   document.getElementById('newPinInput').value = '';
-  document.getElementById('pinChangeMsg').textContent = '새 PIN이 저장되었습니다.';
+  document.getElementById('pinChangeMsg').textContent = '새 접속 코드가 저장되었습니다.';
 };
 
 document.getElementById('selectAllPending').onclick = () => {
@@ -665,40 +667,13 @@ document.getElementById('clearSelectPending').onclick = () => {
   renderAdmin();
 };
 
-document.getElementById('publishSelected').onclick = () => {
-  publishByIds([...selectedPendingIds]);
-};
-
-document.getElementById('deleteSelectedPending').onclick = () => {
-  deleteByIds([...selectedPendingIds]);
-};
-
+document.getElementById('publishSelected').onclick = () => publishByIds([...selectedPendingIds]);
+document.getElementById('deleteSelectedPending').onclick = () => deleteByIds([...selectedPendingIds]);
 document.getElementById('unpublishAll').onclick = () => {
   const pubIds = items.filter(it => it.status === 'published').map(it => it.id);
   unpublishByIds(pubIds);
 };
 
-function renderAll() {
-  renderGallery();
-  renderAdmin();
-}
-
-function switchTab(target) {
-  document.getElementById('drawView').classList.toggle('show', target === 'draw');
-  document.getElementById('galleryView').classList.toggle('show', target === 'gallery');
-  document.getElementById('adminView').classList.toggle('show', target === 'admin');
-
-  document.getElementById('drawTab').classList.toggle('active', target === 'draw');
-  document.getElementById('galleryTab').classList.toggle('active', target === 'gallery');
-  document.getElementById('adminTab').classList.toggle('active', target === 'admin');
-}
-
-document.getElementById('drawTab').onclick = () => switchTab('draw');
-document.getElementById('galleryTab').onclick = () => switchTab('gallery');
-document.getElementById('adminTab').onclick = () => switchTab('admin');
-document.getElementById('back').onclick = () => switchTab('draw');
-
-// Realtime Database 실시간 구독
 onValue(postersRef, snap => {
   const val = snap.val() || {};
   items = Object.values(val).sort((a, b) => (a.seq || 0) - (b.seq || 0));
@@ -706,11 +681,12 @@ onValue(postersRef, snap => {
   const pill = document.getElementById('syncStatus');
   pill.textContent = 'Firebase Realtime DB 연결됨';
   pill.classList.remove('err');
-  renderAll();
+  renderGallery();
+  renderAdmin();
 }, err => {
   console.error(err);
   const pill = document.getElementById('syncStatus');
-  pill.textContent = 'Realtime DB 연결 오류 (규칙/네트워크 확인)';
+  pill.textContent = '연결 오류 (규칙/네트워크 확인)';
   pill.classList.add('err');
 });
 </script>
