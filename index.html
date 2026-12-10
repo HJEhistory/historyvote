@@ -38,12 +38,40 @@ input[type=text],input[type=password]{width:100%;border:1px solid #d8dee7;border
 input[type=text]:focus,input[type=password]:focus{outline:2px solid #315f9133;border-color:#315f91}
 .hint{font-size:12px;color:#778195;line-height:1.5}
 
-/* 전시장 */
+/* 전시장 및 전체화면 스타일 */
+.gallery-panel{position:relative}
+.gallery-head-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .stage{height:430px;position:relative;overflow:hidden;border-radius:12px;background:radial-gradient(ellipse at 50% 100%,#cce8d7,#dcecf5 65%,#eee9f8)}
 .float-card{position:absolute;width:120px;background:#fff;padding:6px;border-radius:10px;box-shadow:0 6px 18px #1d304022;animation:float 7s ease-in-out infinite}
 .float-card img{width:100%;display:block;border-radius:4px}
 .float-card small{display:block;text-align:center;font-size:10px;color:#526176;padding-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-24px) rotate(4deg)}}
+
+.gallery-panel:fullscreen,
+.gallery-panel:-webkit-full-screen{
+  border-radius:0;
+  border:0;
+  padding:20px 24px;
+  display:flex;
+  flex-direction:column;
+  background:#f8fafc;
+}
+.gallery-panel:fullscreen .stage,
+.gallery-panel:-webkit-full-screen .stage{
+  flex:1;
+  height:auto;
+  min-height:0;
+}
+.gallery-panel:fullscreen .float-card,
+.gallery-panel:-webkit-full-screen .float-card{
+  width:clamp(150px,14vw,240px);
+  padding:8px;
+}
+.gallery-panel:fullscreen .float-card small,
+.gallery-panel:-webkit-full-screen .float-card small{
+  font-size:12px;
+  padding-top:6px;
+}
 
 /* 관리자 잠금 & 관리 목록 */
 .lock-card{max-width:380px;margin:20px auto;border:1px solid #e1e6ee;border-radius:14px;padding:20px;background:#fafbfd;text-align:center}
@@ -71,7 +99,7 @@ input[type=text]:focus,input[type=password]:focus{outline:2px solid #315f9133;bo
 .stack{display:flex;flex-direction:column;gap:16px}
 
 /* 확대 모달 */
-.modal{position:fixed;inset:0;background:#0f172a88;display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{position:fixed;inset:0;background:#0f172a88;display:none;align-items:center;justify-content:center;padding:16px;z-index:2147483647}
 .modal.open{display:flex}
 .modal-box{background:#fff;border-radius:14px;max-width:440px;width:100%;padding:14px;box-shadow:0 16px 40px #0005}
 .modal-box img{width:100%;display:block;border-radius:8px;background:var(--paper)}
@@ -129,13 +157,16 @@ input[type=text]:focus,input[type=password]:focus{outline:2px solid #315f9133;bo
   <!-- [B] 전시장 + 관리자 통합 화면 (#admin 또는 ?mode=admin 접속 시 표시) -->
   <div id="adminGallerySection" class="stack" style="display:none">
     <!-- 작품 전시장 -->
-    <section class="panel">
+    <section class="panel gallery-panel" id="galleryPanel">
       <div class="admin-head">
         <div>
           <h2>✨ 상상 포스터 전시장</h2>
-          <p class="hint" style="margin:0">관리자가 게시한 작품들이 실시간으로 표시됩니다. 그림을 누르면 크게 볼 수 있습니다.</p>
+          <p class="hint" style="margin:0">관리자가 게시한 작품들이 실시간으로 표시됩니다. (단축키: F 전체화면 / ESC 종료)</p>
         </div>
-        <span class="hint" id="count" style="font-weight:700">전시 작품 0개</span>
+        <div class="gallery-head-right">
+          <span class="hint" id="count" style="font-weight:700">전시 작품 0개</span>
+          <button id="fullscreenBtn" type="button">⛶ 전체화면</button>
+        </div>
       </div>
       <div class="stage" id="stage">
         <div style="position:absolute;top:12px;left:15px">☁️</div>
@@ -234,7 +265,6 @@ const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 const postersRef = ref(db, 'posters');
 
-// 주소에 #admin 또는 ?mode=admin 이 있으면 전시장 + 관리자 모드, 그 외에는 작품 만들기 전용 모드
 function isAdminGalleryMode() {
   const params = new URLSearchParams(location.search);
   return location.hash === '#admin' || params.get('mode') === 'admin';
@@ -258,6 +288,55 @@ function applyRouteMode() {
 
 applyRouteMode();
 window.addEventListener('hashchange', applyRouteMode);
+
+// 작품 전시장 전체화면 제어
+const galleryPanel = document.getElementById('galleryPanel');
+const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+function isGalleryFullscreen() {
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  return fsEl === galleryPanel;
+}
+
+function updateFullscreenButton() {
+  const active = isGalleryFullscreen();
+  fullscreenBtn.textContent = active ? '✕ 전체화면 닫기' : '⛶ 전체화면';
+  fullscreenBtn.classList.toggle('active', active);
+}
+
+async function toggleGalleryFullscreen() {
+  if (!isAdminGalleryMode()) return;
+  try {
+    if (!isGalleryFullscreen()) {
+      if (galleryPanel.requestFullscreen) {
+        await galleryPanel.requestFullscreen();
+      } else if (galleryPanel.webkitRequestFullscreen) {
+        galleryPanel.webkitRequestFullscreen();
+      }
+    } else {
+      if (document.exitFullscreen) {
+        await document.exitFullscreen();
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+    }
+  } catch (err) {
+    console.error('전체화면 전환 실패:', err);
+  }
+}
+
+fullscreenBtn.onclick = toggleGalleryFullscreen;
+document.addEventListener('fullscreenchange', updateFullscreenButton);
+document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+
+document.addEventListener('keydown', e => {
+  const tag = document.activeElement && document.activeElement.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if (e.key.toLowerCase() === 'f' && isAdminGalleryMode()) {
+    e.preventDefault();
+    toggleGalleryFullscreen();
+  }
+});
 
 // 관리자 PIN (기본값 3693)
 const PIN_STORAGE_KEY = 'vote_admin_pin_v2';
