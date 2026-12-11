@@ -18,50 +18,88 @@ main.single-col{grid-template-columns:1fr}
 .panel{background:#fff;border:1px solid #e1e5eb;border-radius:16px;padding:14px;box-shadow:0 3px 14px #17243a0a}
 h2{font-size:16px;margin:0 0 12px}
 h3{font-size:14px;margin:0}
-.poster-wrap{position:relative;background:#e9edf2;border-radius:12px;padding:12px}
-canvas{display:block;width:100%;height:auto;background:var(--paper);border-radius:5px;touch-action:none;box-shadow:0 2px 9px #0002}
-.photo-overlay-layer{position:absolute;inset:12px;pointer-events:none;overflow:hidden;border-radius:5px}
-.photo-placard{
-  position:absolute;
-  pointer-events:auto;
-  touch-action:none;
-  cursor:grab;
-  border:2.5px dashed #315f91;
-  box-shadow:0 6px 20px #0f172a33;
-  user-select:none;
-}
-.photo-placard:active{cursor:grabbing}
-.photo-placard img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.photo-placard.shape-circle,.photo-placard.shape-circle img{border-radius:50%}
-.photo-placard.shape-round,.photo-placard.shape-round img{border-radius:18px}
-.photo-placard.shape-none,.photo-placard.shape-none img{border-radius:0}
-.resize-handle{
-  position:absolute;
-  right:-8px;
-  bottom:-8px;
-  width:24px;
-  height:24px;
-  border-radius:50%;
-  background:#315f91;
-  color:#fff;
-  border:2px solid #fff;
+
+/* 단계 스텝퍼 */
+.stepper{display:flex;gap:8px;margin-bottom:12px}
+.step-badge{
+  flex:1;
+  padding:9px 10px;
+  border-radius:10px;
+  border:1px solid #dce2ea;
+  background:#f8fafc;
+  color:#64748b;
   font-size:12px;
   font-weight:700;
-  display:flex;
+  text-align:center;
+}
+.step-badge.active{
+  background:#e7f0fa;
+  border-color:#315f91;
+  color:#204d7a;
+}
+.step-badge.done{
+  background:#e8f6ee;
+  border-color:#8fd1ad;
+  color:var(--ok);
+}
+
+.poster-wrap{position:relative;background:#e9edf2;border-radius:12px;padding:12px}
+canvas{display:block;width:100%;height:auto;background:var(--paper);border-radius:5px;touch-action:none;box-shadow:0 2px 9px #0002}
+
+/* 1단계: 틀 안에서 사진 중심 조절 오버레이 */
+.crop-overlay-layer{
+  position:absolute;
+  inset:12px;
+  display:none;
   align-items:center;
   justify-content:center;
-  cursor:nwse-resize;
-  touch-action:none;
-  box-shadow:0 2px 8px #0004;
+  background:#0f172a66;
+  border-radius:5px;
+  z-index:4;
 }
-.photo-controls{
-  margin-top:10px;
+.crop-overlay-layer.active{display:flex}
+.crop-frame{
+  position:relative;
+  width:min(62%,320px);
+  aspect-ratio:1/1;
+  overflow:hidden;
+  background:#1e293b;
+  border:3px solid #fff;
+  box-shadow:0 0 0 9999px #0f172a59,0 10px 28px #0006;
+  cursor:grab;
+  touch-action:none;
+  user-select:none;
+}
+.crop-frame:active{cursor:grabbing}
+.crop-frame.shape-circle{border-radius:50%}
+.crop-frame.shape-round{border-radius:22px}
+.crop-frame.shape-none{border-radius:4px}
+.crop-frame img{
+  position:absolute;
+  top:50%;
+  left:50%;
+  max-width:none;
+  max-height:none;
+  pointer-events:none;
+  transform-origin:center center;
+}
+.crop-crosshair{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  border:1px dashed #ffffff88;
+}
+.crop-frame.shape-circle .crop-crosshair{border-radius:50%}
+.crop-frame.shape-round .crop-crosshair{border-radius:22px}
+
+.step-box{
+  margin-top:12px;
   padding:12px;
-  border:1px solid #cbd8ea;
-  background:#f4f8fd;
+  border:1px solid #d5e0ee;
+  background:#f7faff;
   border-radius:12px;
 }
-.photo-controls-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:8px}
+.step-actions-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .toolbar{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
 button{border:1px solid #d8dee7;background:#fff;color:#26344a;border-radius:9px;padding:9px 12px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
 button:hover{background:#f7f9fc}
@@ -221,70 +259,94 @@ input[type=text]:focus,input[type=password]:focus{outline:2px solid #315f9133;bo
 <body>
 <header>
   <h1 id="pageTitle">🗳️ 우리들의 선거 포스터 만들기</h1>
-  <p id="pageSub">후보자 얼굴을 직접 찍고, 포스터 전체를 나만의 그림과 색깔로 꾸며보세요.</p>
+  <p id="pageSub">1단계에서 후보자 얼굴을 맞추고, 2단계에서 포스터를 자유롭게 꾸며보세요.</p>
   <span class="sync-pill" id="syncStatus">Firebase Realtime DB 연결 중...</span>
 </header>
 
 <main id="mainLayout">
   <!-- [A] 작품 만들기 전용 화면 (기본 주소에서 표시) -->
   <section class="panel" id="createSection">
-    <h2>나만의 포스터</h2>
+    <div class="stepper" role="tablist" aria-label="포스터 제작 단계">
+      <div class="step-badge active" id="badgeStep1">1단계 · 후보자 얼굴 설정</div>
+      <div class="step-badge" id="badgeStep2">2단계 · 포스터 꾸미기</div>
+    </div>
+
     <div class="poster-wrap">
       <canvas id="poster" width="720" height="920" aria-label="선거 포스터 색칠 캔버스"></canvas>
-      <div class="photo-overlay-layer" id="photoOverlayLayer">
-        <div class="photo-placard shape-circle" id="photoPlacard" style="display:none">
-          <img id="photoPlacardImg" alt="후보자 얼굴 사진">
-          <span class="resize-handle" id="resizeHandle" title="드래그하여 크기 조절">⤡</span>
+      <div class="crop-overlay-layer" id="cropOverlayLayer">
+        <div class="crop-frame shape-circle" id="cropFrame" title="드래그하여 틀 안 사진 중심 조절">
+          <img id="cropFrameImg" alt="틀 안 후보자 사진">
+          <div class="crop-crosshair"></div>
         </div>
       </div>
     </div>
 
-    <div class="toolbar">
-      <button type="button" id="openCameraBtn" class="btn-ok">📷 후보자 얼굴 찍기</button>
-      <button type="button" id="pickPhotoBtn">🖼️ 사진 선택</button>
-      <input type="file" id="photoFileInput" accept="image/*" style="display:none">
-      <button type="button" id="pen" class="active">🖌️ 색칠하기</button>
-      <button type="button" id="eraser">지우개</button>
-      <button type="button" id="undo">↶ 되돌리기</button>
-      <button type="button" id="reset">도안 초기화</button>
-    </div>
-
-    <div class="photo-controls" id="photoControls" style="display:none">
+    <!-- 1단계 버튼 영역 -->
+    <div id="step1Panel" class="step-box">
       <div class="admin-head" style="margin-bottom:4px">
-        <strong>📸 후보자 얼굴 배치</strong>
-        <span class="hint" style="margin:0">드래그로 이동하고, 슬라이더나 우하단 ⤡ 버튼으로 크기를 조절하세요.</span>
+        <strong>1단계: 후보자 얼굴 사진 찍기 · 선택 및 중심 맞추기</strong>
       </div>
-      <label for="photoScale" style="margin-top:6px">얼굴 크기: <span id="photoScaleVal">100</span>%</label>
-      <input id="photoScale" type="range" min="35" max="220" value="100">
-      <div class="photo-controls-row">
-        <button type="button" id="shapeCircleBtn" class="active">원형</button>
-        <button type="button" id="shapeRoundBtn">둥근 사각</button>
-        <button type="button" id="shapeNoneBtn">사각</button>
-        <button type="button" id="flipPhotoBtn">↔ 좌우 반전</button>
-        <button type="button" id="commitPhotoBtn" class="btn-ok">✅ 포스터에 고정</button>
-        <button type="button" id="cancelPhotoBtn" class="btn-danger">취소</button>
+      <div class="step-actions-row">
+        <button type="button" id="openCameraBtn" class="btn-ok">📷 사진 찍기</button>
+        <button type="button" id="pickPhotoBtn">🖼️ 사진 선택</button>
+        <input type="file" id="photoFileInput" accept="image/*" style="display:none">
+      </div>
+
+      <div id="photoAdjustControls" style="display:none;margin-top:10px;padding-top:10px;border-top:1px dashed #cbd8ea">
+        <p class="hint" style="margin:0 0 6px;color:#26344a">
+          <strong>틀 안에서 사진을 드래그</strong>하면 같은 사진이라도 원하는 중심 부분이 보이도록 위치를 조절할 수 있습니다.
+        </p>
+        <label for="zoomRange" style="margin-top:6px">사진 확대/축소: <span id="zoomVal">100</span>%</label>
+        <input id="zoomRange" type="range" min="100" max="260" value="100">
+
+        <div class="step-actions-row">
+          <button type="button" id="shapeCircleBtn" class="active">원형 틀</button>
+          <button type="button" id="shapeRoundBtn">둥근 사각 틀</button>
+          <button type="button" id="shapeNoneBtn">사각 틀</button>
+          <button type="button" id="flipPhotoBtn">↔ 좌우 반전</button>
+          <button type="button" id="centerPhotoBtn">⌖ 중심 초기화</button>
+        </div>
+      </div>
+
+      <div class="step-actions-row" style="margin-top:14px">
+        <button type="button" id="goStep2Btn" class="btn-ok" style="flex:1;padding:11px">2단계: 포스터 꾸미기로 이동 →</button>
       </div>
     </div>
 
-    <label>색상 선택</label>
-    <div class="colors" id="colors"></div>
-    <label for="brush">붓 크기: <span id="brushVal">12</span></label>
-    <input id="brush" type="range" min="2" max="40" value="12">
+    <!-- 2단계 버튼 영역 -->
+    <div id="step2Panel" class="step-box" style="display:none">
+      <div class="admin-head" style="margin-bottom:4px">
+        <strong>2단계: 포스터 꾸미기</strong>
+        <button type="button" id="backStep1Btn">← 1단계: 얼굴 사진 다시 설정</button>
+      </div>
 
-    <label for="submitterName">제출자 이름 <span class="req">*</span></label>
-    <input id="submitterName" type="text" maxlength="30" placeholder="이름을 꼭 입력해주세요 (필수)" required>
+      <div class="toolbar">
+        <button type="button" id="pen" class="active">🖌️ 색칠하기</button>
+        <button type="button" id="eraser">지우개</button>
+        <button type="button" id="undo">↶ 되돌리기</button>
+        <button type="button" id="reset">도안 초기화</button>
+      </div>
 
-    <button class="primary" id="submit">📤 포스터 제출하기</button>
-    <p class="hint" id="message" role="status">후보자 얼굴을 찍거나 그림을 그린 뒤 이름을 입력해 제출하면 관리자 확인 후 전시장에 게시됩니다.</p>
+      <label>색상 선택</label>
+      <div class="colors" id="colors"></div>
+      <label for="brush">붓 크기: <span id="brushVal">12</span></label>
+      <input id="brush" type="range" min="2" max="40" value="12">
+
+      <label for="submitterName">제출자 이름 <span class="req">*</span></label>
+      <input id="submitterName" type="text" maxlength="30" placeholder="이름을 꼭 입력해주세요 (필수)" required>
+
+      <button class="primary" id="submit">📤 포스터 제출하기</button>
+    </div>
+
+    <p class="hint" id="message" role="status">1단계에서 사진을 찍거나 선택한 뒤 틀 안에서 중심을 맞추고, 2단계에서 포스터를 꾸며 제출하세요.</p>
   </section>
 
   <aside class="panel" id="createGuideAside">
     <h2>체험 안내</h2>
     <p class="hint">
-      ① <strong>후보자 얼굴 찍기</strong> 또는 <strong>사진 선택</strong>으로 얼굴 사진을 불러오고, 크기와 위치를 맞춘 뒤 <strong>포스터에 고정</strong>하세요.<br>
-      ② 구호, 기호, 색상 등 포스터 전체를 자유롭게 꾸며보세요.<br>
-      ③ <strong>제출자 이름(필수)</strong>을 입력한 뒤 제출 버튼을 눌러주세요.<br>
-      ④ 관리자가 승인해 게시한 그림만 전시장에 흐르듯 공개됩니다.
+      <strong>1단계(얼굴 설정)</strong>: 사진을 찍거나 고른 뒤, 틀 안에서 사진을 움직여 보고 싶은 얼굴 중심을 맞추고 확대/축소를 조절하세요.<br>
+      <strong>2단계(포스터 꾸미기)</strong>: 구호, 기호, 색상 등 포스터 전체를 자유롭게 꾸민 뒤 제출자 이름을 적어 제출하세요.<br>
+      <strong>전시 공개</strong>: 관리자가 승인해 게시한 그림만 전시장에 흐르듯 공개됩니다.
     </p>
     <p class="hint" style="margin-top:20px">※ 박물관 교육용 가상 선거 체험입니다. 실제 후보자·정당과 무관합니다.</p>
   </aside>
@@ -437,7 +499,7 @@ function applyRouteMode() {
     document.getElementById('pageSub').textContent = '전시장 실시간 화면과 관리자 게시 관리를 함께 확인할 수 있습니다.';
   } else {
     document.getElementById('pageTitle').textContent = '🗳️ 우리들의 선거 포스터 만들기';
-    document.getElementById('pageSub').textContent = '후보자 얼굴을 직접 찍고, 포스터 전체를 나만의 그림과 색깔로 꾸며보세요.';
+    document.getElementById('pageSub').textContent = '1단계에서 후보자 얼굴을 맞추고, 2단계에서 포스터를 자유롭게 꾸며보세요.';
   }
 }
 
@@ -545,11 +607,10 @@ function syncLockUI() {
   document.getElementById('adminDashboard').style.display = isAdminUnlocked ? 'block' : 'none';
 }
 
-// 캔버스 그리기 & 후보자 사진 배치
+// 캔버스 도안 & 1단계/2단계 상태
 const c = document.getElementById('poster'), x = c.getContext('2d');
 let color = '#e85d75', size = 12, erase = false, drawing = false, history = [];
-
-const palette = ['#e85d75','#f29c38','#f3d45b','#68ae7c','#4f9fc1','#7774bd','#b47bba','#493e39','#242424','#ffffff'];
+let currentStep = 1;
 
 function template() {
   x.fillStyle = '#fffaf0';
@@ -579,59 +640,64 @@ function saveHistory() {
 template();
 saveHistory();
 
-// 후보자 사진 배치 상태 (캔버스 720x920 기준 좌표)
-const photoState = {
-  active: false,
+// 1단계: 틀 안에서 사진 중심 이동(panX, panY) 및 확대(zoom) 상태
+const frameState = {
+  hasPhoto: false,
   img: null,
-  cx: 360,
-  cy: 340,
-  baseSize: 220,
-  scale: 1,
+  panX: 0, // 프레임 픽셀 기준 중심 오프셋
+  panY: 0,
+  zoom: 1,
   shape: 'circle', // 'circle' | 'round' | 'none'
   flipX: false,
-  mode: null, // 'drag' | 'resize' | null
-  dragOffsetX: 0,
-  dragOffsetY: 0
+  dragging: false,
+  startClientX: 0,
+  startClientY: 0,
+  startPanX: 0,
+  startPanY: 0
 };
 
-const photoPlacard = document.getElementById('photoPlacard');
-const photoPlacardImg = document.getElementById('photoPlacardImg');
-const resizeHandle = document.getElementById('resizeHandle');
-const photoControls = document.getElementById('photoControls');
-const photoScaleInput = document.getElementById('photoScale');
-const photoScaleVal = document.getElementById('photoScaleVal');
+const cropOverlayLayer = document.getElementById('cropOverlayLayer');
+const cropFrame = document.getElementById('cropFrame');
+const cropFrameImg = document.getElementById('cropFrameImg');
+const photoAdjustControls = document.getElementById('photoAdjustControls');
+const zoomRange = document.getElementById('zoomRange');
+const zoomVal = document.getElementById('zoomVal');
 
-function setPhotoScale(nextScale) {
-  const clamped = Math.max(0.35, Math.min(2.2, nextScale));
-  photoState.scale = clamped;
-  const pct = Math.round(clamped * 100);
-  photoScaleInput.value = String(pct);
-  photoScaleVal.textContent = String(pct);
-  renderPhotoPlacard();
+function clampPanToFrame() {
+  if (!frameState.img) return;
+  const frameSize = cropFrame.clientWidth || 260;
+  const iw = frameState.img.naturalWidth || frameState.img.width;
+  const ih = frameState.img.naturalHeight || frameState.img.height;
+  // 기본 상태에서 사진이 프레임을 꽉 채우는 cover 크기
+  const baseScale = Math.max(frameSize / iw, frameSize / ih);
+  const renderedW = iw * baseScale * frameState.zoom;
+  const renderedH = ih * baseScale * frameState.zoom;
+  const maxX = Math.max(0, (renderedW - frameSize) / 2);
+  const maxY = Math.max(0, (renderedH - frameSize) / 2);
+  frameState.panX = Math.max(-maxX, Math.min(maxX, frameState.panX));
+  frameState.panY = Math.max(-maxY, Math.min(maxY, frameState.panY));
 }
 
-function renderPhotoPlacard() {
-  if (!photoState.active || !photoState.img) {
-    photoPlacard.style.display = 'none';
-    photoControls.style.display = 'none';
-    return;
-  }
-  photoControls.style.display = 'block';
-  photoPlacard.style.display = 'block';
+function renderCropFrame() {
+  cropOverlayLayer.classList.toggle('active', currentStep === 1 && frameState.hasPhoto && !!frameState.img);
+  photoAdjustControls.style.display = frameState.hasPhoto ? 'block' : 'none';
+  if (!frameState.hasPhoto || !frameState.img) return;
 
-  const rect = c.getBoundingClientRect();
-  const scaleToDom = (rect.width || 720) / 720;
-  const drawSize = photoState.baseSize * photoState.scale;
-  const domSize = drawSize * scaleToDom;
-  const domLeft = (photoState.cx - drawSize / 2) * scaleToDom;
-  const domTop = (photoState.cy - drawSize / 2) * scaleToDom;
+  clampPanToFrame();
 
-  photoPlacard.style.width = `${domSize}px`;
-  photoPlacard.style.height = `${domSize}px`;
-  photoPlacard.style.left = `${domLeft}px`;
-  photoPlacard.style.top = `${domTop}px`;
-  photoPlacard.className = `photo-placard shape-${photoState.shape}`;
-  photoPlacardImg.style.transform = photoState.flipX ? 'scaleX(-1)' : 'none';
+  const frameSize = cropFrame.clientWidth || 260;
+  const iw = frameState.img.naturalWidth || frameState.img.width;
+  const ih = frameState.img.naturalHeight || frameState.img.height;
+  const baseScale = Math.max(frameSize / iw, frameSize / ih);
+  const renderedW = iw * baseScale * frameState.zoom;
+  const renderedH = ih * baseScale * frameState.zoom;
+
+  cropFrame.className = `crop-frame shape-${frameState.shape}`;
+  cropFrameImg.style.width = `${renderedW}px`;
+  cropFrameImg.style.height = `${renderedH}px`;
+  cropFrameImg.style.left = `${frameSize / 2 + frameState.panX}px`;
+  cropFrameImg.style.top = `${frameSize / 2 + frameState.panY}px`;
+  cropFrameImg.style.transform = `translate(-50%, -50%)${frameState.flipX ? ' scaleX(-1)' : ''}`;
 }
 
 function normalizeImageDataUrl(rawDataUrl, callback) {
@@ -653,166 +719,174 @@ function normalizeImageDataUrl(rawDataUrl, callback) {
   loader.src = rawDataUrl;
 }
 
-function startPhotoPlacement(dataUrl, shouldMirror = false) {
+function loadPhotoIntoStep1(dataUrl, shouldMirror = false) {
   normalizeImageDataUrl(dataUrl, cleanUrl => {
     const img = new Image();
     img.onload = () => {
-      photoState.active = true;
-      photoState.img = img;
-      photoState.cx = 360;
-      photoState.cy = 340;
-      photoState.shape = 'circle';
-      photoState.flipX = shouldMirror;
-      photoPlacardImg.src = cleanUrl;
-      document.getElementById('shapeCircleBtn').classList.add('active');
-      document.getElementById('shapeRoundBtn').classList.remove('active');
-      document.getElementById('shapeNoneBtn').classList.remove('active');
-      setPhotoScale(1);
-      requestAnimationFrame(renderPhotoPlacard);
-      document.getElementById('message').textContent = '후보자 얼굴 크기와 위치를 맞춘 뒤 "포스터에 고정" 버튼을 눌러주세요.';
+      frameState.hasPhoto = true;
+      frameState.img = img;
+      frameState.panX = 0;
+      frameState.panY = 0;
+      frameState.zoom = 1;
+      frameState.flipX = shouldMirror;
+      zoomRange.value = '100';
+      zoomVal.textContent = '100';
+      cropFrameImg.src = cleanUrl;
+      currentStep = 1;
+      updateStepUI();
+      requestAnimationFrame(renderCropFrame);
+      document.getElementById('message').textContent = '틀 안에서 사진을 드래그해 보고 싶은 얼굴 중심을 맞춘 뒤 2단계로 이동하세요.';
     };
     img.src = cleanUrl;
   });
 }
 
-function commitPhotoToCanvas() {
-  if (!photoState.active || !photoState.img) return;
-  const sizePx = photoState.baseSize * photoState.scale;
-  const left = photoState.cx - sizePx / 2;
-  const top = photoState.cy - sizePx / 2;
+function drawCroppedPhotoToPoster() {
+  if (!frameState.hasPhoto || !frameState.img) return;
+  const posterCenterX = 360;
+  const posterCenterY = 330;
+  const targetSize = 240;
+  const left = posterCenterX - targetSize / 2;
+  const top = posterCenterY - targetSize / 2;
+
+  const frameSize = cropFrame.clientWidth || 260;
+  const iw = frameState.img.naturalWidth || frameState.img.width;
+  const ih = frameState.img.naturalHeight || frameState.img.height;
+  const baseScale = Math.max(frameSize / iw, frameSize / ih);
+  const renderedW = iw * baseScale * frameState.zoom;
+  const renderedH = ih * baseScale * frameState.zoom;
+
+  // 프레임 내에서 보이는 사진의 정규화 영역 계산
+  const imgLeftInFrame = (frameSize - renderedW) / 2 + frameState.panX;
+  const imgTopInFrame = (frameSize - renderedH) / 2 + frameState.panY;
+
+  let sx = ((0 - imgLeftInFrame) / renderedW) * iw;
+  let sy = ((0 - imgTopInFrame) / renderedH) * ih;
+  let sw = (frameSize / renderedW) * iw;
+  let sh = (frameSize / renderedH) * ih;
+
+  sx = Math.max(0, Math.min(iw - 1, sx));
+  sy = Math.max(0, Math.min(ih - 1, sy));
+  sw = Math.max(1, Math.min(iw - sx, sw));
+  sh = Math.max(1, Math.min(ih - sy, sh));
 
   x.save();
   x.beginPath();
-  if (photoState.shape === 'circle') {
-    x.arc(photoState.cx, photoState.cy, sizePx / 2, 0, Math.PI * 2);
-  } else if (photoState.shape === 'round') {
-    const r = Math.min(28, sizePx * 0.14);
-    x.roundRect(left, top, sizePx, sizePx, r);
+  if (frameState.shape === 'circle') {
+    x.arc(posterCenterX, posterCenterY, targetSize / 2, 0, Math.PI * 2);
+  } else if (frameState.shape === 'round') {
+    x.roundRect(left, top, targetSize, targetSize, 26);
   } else {
-    x.rect(left, top, sizePx, sizePx);
+    x.rect(left, top, targetSize, targetSize);
   }
   x.clip();
 
-  const iw = photoState.img.naturalWidth || photoState.img.width;
-  const ih = photoState.img.naturalHeight || photoState.img.height;
-  const imgAspect = iw / ih;
-  let drawW = sizePx, drawH = sizePx, dx = left, dy = top;
-  if (imgAspect > 1) {
-    drawW = sizePx * imgAspect;
-    dx = photoState.cx - drawW / 2;
-  } else if (imgAspect > 0) {
-    drawH = sizePx / imgAspect;
-    dy = photoState.cy - drawH / 2;
-  }
-
-  if (photoState.flipX) {
-    x.translate(photoState.cx, 0);
+  if (frameState.flipX) {
+    x.translate(posterCenterX, 0);
     x.scale(-1, 1);
-    x.translate(-photoState.cx, 0);
+    x.translate(-posterCenterX, 0);
   }
-  x.drawImage(photoState.img, dx, dy, drawW, drawH);
+  x.drawImage(frameState.img, sx, sy, sw, sh, left, top, targetSize, targetSize);
   x.restore();
 
   x.save();
   x.strokeStyle = '#315f91';
   x.lineWidth = 4;
   x.beginPath();
-  if (photoState.shape === 'circle') {
-    x.arc(photoState.cx, photoState.cy, sizePx / 2, 0, Math.PI * 2);
-  } else if (photoState.shape === 'round') {
-    const r = Math.min(28, sizePx * 0.14);
-    x.roundRect(left, top, sizePx, sizePx, r);
+  if (frameState.shape === 'circle') {
+    x.arc(posterCenterX, posterCenterY, targetSize / 2, 0, Math.PI * 2);
+  } else if (frameState.shape === 'round') {
+    x.roundRect(left, top, targetSize, targetSize, 26);
   } else {
-    x.rect(left, top, sizePx, sizePx);
+    x.rect(left, top, targetSize, targetSize);
   }
   x.stroke();
   x.restore();
 
   saveHistory();
-  photoState.active = false;
-  photoState.img = null;
-  photoState.mode = null;
-  renderPhotoPlacard();
-  document.getElementById('message').textContent = '후보자 얼굴이 포스터에 고정되었어요! 이제 그림과 글씨로 꾸며보세요.';
 }
 
-function cancelPhotoPlacement() {
-  photoState.active = false;
-  photoState.img = null;
-  photoState.mode = null;
-  renderPhotoPlacard();
-  document.getElementById('message').textContent = '후보자 얼굴 배치를 취소했어요.';
+function updateStepUI() {
+  const isStep1 = currentStep === 1;
+  document.getElementById('step1Panel').style.display = isStep1 ? 'block' : 'none';
+  document.getElementById('step2Panel').style.display = isStep1 ? 'none' : 'block';
+
+  const b1 = document.getElementById('badgeStep1');
+  const b2 = document.getElementById('badgeStep2');
+  b1.className = 'step-badge ' + (isStep1 ? 'active' : 'done');
+  b2.className = 'step-badge ' + (isStep1 ? '' : 'active');
+
+  renderCropFrame();
 }
 
-function toCanvasCoords(clientX, clientY) {
-  const rect = c.getBoundingClientRect();
-  return {
-    x: (clientX - rect.left) * 720 / (rect.width || 720),
-    y: (clientY - rect.top) * 920 / (rect.height || 920)
-  };
-}
-
-photoPlacard.onpointerdown = e => {
-  if (!photoState.active || e.target === resizeHandle) return;
-  e.stopPropagation();
-  photoState.mode = 'drag';
-  photoPlacard.setPointerCapture(e.pointerId);
-  const pt = toCanvasCoords(e.clientX, e.clientY);
-  photoState.dragOffsetX = photoState.cx - pt.x;
-  photoState.dragOffsetY = photoState.cy - pt.y;
-};
-
-resizeHandle.onpointerdown = e => {
-  if (!photoState.active) return;
-  e.stopPropagation();
-  photoState.mode = 'resize';
-  resizeHandle.setPointerCapture(e.pointerId);
-};
-
-function handlePhotoPointerMove(e) {
-  if (!photoState.active || !photoState.mode) return;
-  const pt = toCanvasCoords(e.clientX, e.clientY);
-  if (photoState.mode === 'drag') {
-    photoState.cx = Math.max(40, Math.min(680, pt.x + photoState.dragOffsetX));
-    photoState.cy = Math.max(40, Math.min(880, pt.y + photoState.dragOffsetY));
-    renderPhotoPlacard();
-  } else if (photoState.mode === 'resize') {
-    const dist = Math.hypot(pt.x - photoState.cx, pt.y - photoState.cy) * Math.SQRT2;
-    setPhotoScale((dist * 2) / photoState.baseSize);
+document.getElementById('goStep2Btn').onclick = () => {
+  if (frameState.hasPhoto && frameState.img) {
+    drawCroppedPhotoToPoster();
+    frameState.hasPhoto = false;
+    frameState.img = null;
   }
-}
-
-photoPlacard.onpointermove = handlePhotoPointerMove;
-resizeHandle.onpointermove = handlePhotoPointerMove;
-
-function stopPhotoInteraction() {
-  photoState.mode = null;
-}
-photoPlacard.onpointerup = stopPhotoInteraction;
-photoPlacard.onpointercancel = stopPhotoInteraction;
-resizeHandle.onpointerup = stopPhotoInteraction;
-resizeHandle.onpointercancel = stopPhotoInteraction;
-
-photoScaleInput.oninput = () => {
-  setPhotoScale((+photoScaleInput.value) / 100);
+  currentStep = 2;
+  updateStepUI();
+  document.getElementById('message').textContent = '2단계입니다! 색칠하기, 지우개, 색상으로 포스터를 자유롭게 꾸며보세요.';
 };
 
-function setPhotoShape(shape, btnId) {
-  photoState.shape = shape;
+document.getElementById('backStep1Btn').onclick = () => {
+  currentStep = 1;
+  updateStepUI();
+  document.getElementById('message').textContent = '1단계입니다. 새 사진을 찍거나 선택해 틀 안에서 중심을 다시 맞출 수 있습니다.';
+};
+
+cropFrame.onpointerdown = e => {
+  if (!frameState.hasPhoto || !frameState.img) return;
+  frameState.dragging = true;
+  cropFrame.setPointerCapture(e.pointerId);
+  frameState.startClientX = e.clientX;
+  frameState.startClientY = e.clientY;
+  frameState.startPanX = frameState.panX;
+  frameState.startPanY = frameState.panY;
+};
+
+cropFrame.onpointermove = e => {
+  if (!frameState.dragging) return;
+  frameState.panX = frameState.startPanX + (e.clientX - frameState.startClientX);
+  frameState.panY = frameState.startPanY + (e.clientY - frameState.startClientY);
+  renderCropFrame();
+};
+
+function endCropDrag() {
+  frameState.dragging = false;
+}
+cropFrame.onpointerup = endCropDrag;
+cropFrame.onpointercancel = endCropDrag;
+
+zoomRange.oninput = () => {
+  const val = +zoomRange.value;
+  zoomVal.textContent = String(val);
+  frameState.zoom = val / 100;
+  renderCropFrame();
+};
+
+function setFrameShape(shape, btnId) {
+  frameState.shape = shape;
   ['shapeCircleBtn', 'shapeRoundBtn', 'shapeNoneBtn'].forEach(id => {
     document.getElementById(id).classList.toggle('active', id === btnId);
   });
-  renderPhotoPlacard();
+  renderCropFrame();
 }
-document.getElementById('shapeCircleBtn').onclick = () => setPhotoShape('circle', 'shapeCircleBtn');
-document.getElementById('shapeRoundBtn').onclick = () => setPhotoShape('round', 'shapeRoundBtn');
-document.getElementById('shapeNoneBtn').onclick = () => setPhotoShape('none', 'shapeNoneBtn');
+document.getElementById('shapeCircleBtn').onclick = () => setFrameShape('circle', 'shapeCircleBtn');
+document.getElementById('shapeRoundBtn').onclick = () => setFrameShape('round', 'shapeRoundBtn');
+document.getElementById('shapeNoneBtn').onclick = () => setFrameShape('none', 'shapeNoneBtn');
+
 document.getElementById('flipPhotoBtn').onclick = () => {
-  photoState.flipX = !photoState.flipX;
-  renderPhotoPlacard();
+  frameState.flipX = !frameState.flipX;
+  renderCropFrame();
 };
-document.getElementById('commitPhotoBtn').onclick = commitPhotoToCanvas;
-document.getElementById('cancelPhotoBtn').onclick = cancelPhotoPlacement;
+
+document.getElementById('centerPhotoBtn').onclick = () => {
+  frameState.panX = 0;
+  frameState.panY = 0;
+  renderCropFrame();
+};
 
 // 카메라 촬영 제어
 const cameraModal = document.getElementById('cameraModal');
@@ -874,16 +948,17 @@ document.getElementById('capturePhotoBtn').onclick = () => {
     return;
   }
   const snapCanvas = document.createElement('canvas');
-  const side = Math.min(cameraVideo.videoWidth, cameraVideo.videoHeight);
-  snapCanvas.width = side;
-  snapCanvas.height = side;
+  snapCanvas.width = cameraVideo.videoWidth;
+  snapCanvas.height = cameraVideo.videoHeight;
   const sctx = snapCanvas.getContext('2d');
-  const sx = (cameraVideo.videoWidth - side) / 2;
-  const sy = (cameraVideo.videoHeight - side) / 2;
-  sctx.drawImage(cameraVideo, sx, sy, side, side, 0, 0, side, side);
+  if (facingMode === 'user') {
+    sctx.translate(snapCanvas.width, 0);
+    sctx.scale(-1, 1);
+  }
+  sctx.drawImage(cameraVideo, 0, 0, snapCanvas.width, snapCanvas.height);
   const dataUrl = snapCanvas.toDataURL('image/jpeg', 0.9);
   closeCameraModal();
-  startPhotoPlacement(dataUrl, facingMode === 'user');
+  loadPhotoIntoStep1(dataUrl, false);
 };
 
 const photoFileInput = document.getElementById('photoFileInput');
@@ -894,13 +969,15 @@ photoFileInput.onchange = e => {
   const reader = new FileReader();
   reader.onload = () => {
     if (typeof reader.result === 'string') {
-      startPhotoPlacement(reader.result, false);
+      loadPhotoIntoStep1(reader.result, false);
     }
   };
   reader.readAsDataURL(file);
   photoFileInput.value = '';
 };
 
+// 2단계 그리기 도구
+const palette = ['#e85d75','#f29c38','#f3d45b','#68ae7c','#4f9fc1','#7774bd','#b47bba','#493e39','#242424','#ffffff'];
 const paletteEl = document.getElementById('colors');
 palette.forEach(v => {
   const b = document.createElement('button');
@@ -931,10 +1008,7 @@ function pos(e) {
 }
 
 c.onpointerdown = e => {
-  if (photoState.active) {
-    document.getElementById('message').textContent = '먼저 "포스터에 고정" 또는 "취소"를 눌러 얼굴 배치를 마무리해 주세요.';
-    return;
-  }
+  if (currentStep !== 2) return;
   drawing = true;
   c.setPointerCapture(e.pointerId);
   const p = pos(e);
@@ -979,10 +1053,6 @@ document.getElementById('eraser').onclick = () => {
 };
 
 document.getElementById('undo').onclick = () => {
-  if (photoState.active) {
-    cancelPhotoPlacement();
-    return;
-  }
   if (history.length > 1) {
     history.pop();
     x.putImageData(history[history.length - 1], 0, 0);
@@ -990,18 +1060,12 @@ document.getElementById('undo').onclick = () => {
 };
 
 document.getElementById('reset').onclick = () => {
-  photoState.active = false;
-  photoState.img = null;
-  renderPhotoPlacard();
   template();
   saveHistory();
   document.getElementById('message').textContent = '도안을 초기화했어요.';
 };
 
 document.getElementById('submit').onclick = async () => {
-  if (photoState.active) {
-    commitPhotoToCanvas();
-  }
   const nameInput = document.getElementById('submitterName');
   const author = nameInput.value.trim();
   if (!author) {
@@ -1024,6 +1088,8 @@ document.getElementById('submit').onclick = async () => {
   try {
     await set(ref(db, `posters/${id}`), newItem);
     nameInput.value = '';
+    currentStep = 1;
+    updateStepUI();
     document.getElementById('message').textContent = `${author}님의 포스터가 제출되었어요! 관리자 확인 후 전시장에 게시됩니다.`;
   } catch (err) {
     console.error(err);
@@ -1129,7 +1195,7 @@ if (!rafId) {
 window.addEventListener('resize', () => {
   const published = items.filter(it => it.status === 'published');
   rebuildRiverNodes(published);
-  renderPhotoPlacard();
+  renderCropFrame();
 });
 
 // 전시장 렌더링 (게시된 그림만, 텍스트 없이 그림만 표시)
