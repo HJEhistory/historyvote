@@ -35,6 +35,25 @@ canvas{display:block;width:100%;height:auto;background:var(--paper);border-radiu
 .photo-placard.shape-circle,.photo-placard.shape-circle img{border-radius:50%}
 .photo-placard.shape-round,.photo-placard.shape-round img{border-radius:18px}
 .photo-placard.shape-none,.photo-placard.shape-none img{border-radius:0}
+.resize-handle{
+  position:absolute;
+  right:-8px;
+  bottom:-8px;
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  background:#315f91;
+  color:#fff;
+  border:2px solid #fff;
+  font-size:12px;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:nwse-resize;
+  touch-action:none;
+  box-shadow:0 2px 8px #0004;
+}
 .photo-controls{
   margin-top:10px;
   padding:12px;
@@ -215,6 +234,7 @@ input[type=text]:focus,input[type=password]:focus{outline:2px solid #315f9133;bo
       <div class="photo-overlay-layer" id="photoOverlayLayer">
         <div class="photo-placard shape-circle" id="photoPlacard" style="display:none">
           <img id="photoPlacardImg" alt="후보자 얼굴 사진">
+          <span class="resize-handle" id="resizeHandle" title="드래그하여 크기 조절">⤡</span>
         </div>
       </div>
     </div>
@@ -222,7 +242,7 @@ input[type=text]:focus,input[type=password]:focus{outline:2px solid #315f9133;bo
     <div class="toolbar">
       <button type="button" id="openCameraBtn" class="btn-ok">📷 후보자 얼굴 찍기</button>
       <button type="button" id="pickPhotoBtn">🖼️ 사진 선택</button>
-      <input type="file" id="photoFileInput" accept="image/*" capture="user" style="display:none">
+      <input type="file" id="photoFileInput" accept="image/*" style="display:none">
       <button type="button" id="pen" class="active">🖌️ 색칠하기</button>
       <button type="button" id="eraser">지우개</button>
       <button type="button" id="undo">↶ 되돌리기</button>
@@ -232,10 +252,10 @@ input[type=text]:focus,input[type=password]:focus{outline:2px solid #315f9133;bo
     <div class="photo-controls" id="photoControls" style="display:none">
       <div class="admin-head" style="margin-bottom:4px">
         <strong>📸 후보자 얼굴 배치</strong>
-        <span class="hint" style="margin:0">포스터 위에서 얼굴을 드래그해 위치를 맞춰보세요.</span>
+        <span class="hint" style="margin:0">드래그로 이동하고, 슬라이더나 우하단 ⤡ 버튼으로 크기를 조절하세요.</span>
       </div>
       <label for="photoScale" style="margin-top:6px">얼굴 크기: <span id="photoScaleVal">100</span>%</label>
-      <input id="photoScale" type="range" min="45" max="180" value="100">
+      <input id="photoScale" type="range" min="35" max="220" value="100">
       <div class="photo-controls-row">
         <button type="button" id="shapeCircleBtn" class="active">원형</button>
         <button type="button" id="shapeRoundBtn">둥근 사각</button>
@@ -261,7 +281,7 @@ input[type=text]:focus,input[type=password]:focus{outline:2px solid #315f9133;bo
   <aside class="panel" id="createGuideAside">
     <h2>체험 안내</h2>
     <p class="hint">
-      ① <strong>후보자 얼굴 찍기</strong>로 후보자 사진을 촬영하고 크기와 위치를 맞춘 뒤 <strong>포스터에 고정</strong>하세요.<br>
+      ① <strong>후보자 얼굴 찍기</strong> 또는 <strong>사진 선택</strong>으로 얼굴 사진을 불러오고, 크기와 위치를 맞춘 뒤 <strong>포스터에 고정</strong>하세요.<br>
       ② 구호, 기호, 색상 등 포스터 전체를 자유롭게 꾸며보세요.<br>
       ③ <strong>제출자 이름(필수)</strong>을 입력한 뒤 제출 버튼을 눌러주세요.<br>
       ④ 관리자가 승인해 게시한 그림만 전시장에 흐르듯 공개됩니다.
@@ -569,16 +589,26 @@ const photoState = {
   scale: 1,
   shape: 'circle', // 'circle' | 'round' | 'none'
   flipX: false,
-  dragging: false,
+  mode: null, // 'drag' | 'resize' | null
   dragOffsetX: 0,
   dragOffsetY: 0
 };
 
 const photoPlacard = document.getElementById('photoPlacard');
 const photoPlacardImg = document.getElementById('photoPlacardImg');
+const resizeHandle = document.getElementById('resizeHandle');
 const photoControls = document.getElementById('photoControls');
 const photoScaleInput = document.getElementById('photoScale');
 const photoScaleVal = document.getElementById('photoScaleVal');
+
+function setPhotoScale(nextScale) {
+  const clamped = Math.max(0.35, Math.min(2.2, nextScale));
+  photoState.scale = clamped;
+  const pct = Math.round(clamped * 100);
+  photoScaleInput.value = String(pct);
+  photoScaleVal.textContent = String(pct);
+  renderPhotoPlacard();
+}
 
 function renderPhotoPlacard() {
   if (!photoState.active || !photoState.img) {
@@ -604,26 +634,45 @@ function renderPhotoPlacard() {
   photoPlacardImg.style.transform = photoState.flipX ? 'scaleX(-1)' : 'none';
 }
 
-function startPhotoPlacement(dataUrl, shouldMirror = false) {
-  const img = new Image();
-  img.onload = () => {
-    photoState.active = true;
-    photoState.img = img;
-    photoState.cx = 360;
-    photoState.cy = 340;
-    photoState.scale = 1;
-    photoState.shape = 'circle';
-    photoState.flipX = shouldMirror;
-    photoScaleInput.value = '100';
-    photoScaleVal.textContent = '100';
-    document.getElementById('shapeCircleBtn').classList.add('active');
-    document.getElementById('shapeRoundBtn').classList.remove('active');
-    document.getElementById('shapeNoneBtn').classList.remove('active');
-    photoPlacardImg.src = dataUrl;
-    renderPhotoPlacard();
-    document.getElementById('message').textContent = '후보자 얼굴 위치를 맞추고 "포스터에 고정" 버튼을 눌러주세요.';
+function normalizeImageDataUrl(rawDataUrl, callback) {
+  const loader = new Image();
+  loader.onload = () => {
+    const maxDim = 1200;
+    const iw = loader.naturalWidth || loader.width;
+    const ih = loader.naturalHeight || loader.height;
+    const ratio = Math.min(1, maxDim / Math.max(iw, ih));
+    const tw = Math.max(1, Math.round(iw * ratio));
+    const th = Math.max(1, Math.round(ih * ratio));
+    const tmp = document.createElement('canvas');
+    tmp.width = tw;
+    tmp.height = th;
+    const tctx = tmp.getContext('2d');
+    tctx.drawImage(loader, 0, 0, tw, th);
+    callback(tmp.toDataURL('image/jpeg', 0.9));
   };
-  img.src = dataUrl;
+  loader.src = rawDataUrl;
+}
+
+function startPhotoPlacement(dataUrl, shouldMirror = false) {
+  normalizeImageDataUrl(dataUrl, cleanUrl => {
+    const img = new Image();
+    img.onload = () => {
+      photoState.active = true;
+      photoState.img = img;
+      photoState.cx = 360;
+      photoState.cy = 340;
+      photoState.shape = 'circle';
+      photoState.flipX = shouldMirror;
+      photoPlacardImg.src = cleanUrl;
+      document.getElementById('shapeCircleBtn').classList.add('active');
+      document.getElementById('shapeRoundBtn').classList.remove('active');
+      document.getElementById('shapeNoneBtn').classList.remove('active');
+      setPhotoScale(1);
+      requestAnimationFrame(renderPhotoPlacard);
+      document.getElementById('message').textContent = '후보자 얼굴 크기와 위치를 맞춘 뒤 "포스터에 고정" 버튼을 눌러주세요.';
+    };
+    img.src = cleanUrl;
+  });
 }
 
 function commitPhotoToCanvas() {
@@ -644,7 +693,6 @@ function commitPhotoToCanvas() {
   }
   x.clip();
 
-  // cover 비율 계산
   const iw = photoState.img.naturalWidth || photoState.img.width;
   const ih = photoState.img.naturalHeight || photoState.img.height;
   const imgAspect = iw / ih;
@@ -665,7 +713,6 @@ function commitPhotoToCanvas() {
   x.drawImage(photoState.img, dx, dy, drawW, drawH);
   x.restore();
 
-  // 깔끔한 테두리
   x.save();
   x.strokeStyle = '#315f91';
   x.lineWidth = 4;
@@ -684,6 +731,7 @@ function commitPhotoToCanvas() {
   saveHistory();
   photoState.active = false;
   photoState.img = null;
+  photoState.mode = null;
   renderPhotoPlacard();
   document.getElementById('message').textContent = '후보자 얼굴이 포스터에 고정되었어요! 이제 그림과 글씨로 꾸며보세요.';
 }
@@ -691,43 +739,62 @@ function commitPhotoToCanvas() {
 function cancelPhotoPlacement() {
   photoState.active = false;
   photoState.img = null;
+  photoState.mode = null;
   renderPhotoPlacard();
   document.getElementById('message').textContent = '후보자 얼굴 배치를 취소했어요.';
 }
 
+function toCanvasCoords(clientX, clientY) {
+  const rect = c.getBoundingClientRect();
+  return {
+    x: (clientX - rect.left) * 720 / (rect.width || 720),
+    y: (clientY - rect.top) * 920 / (rect.height || 920)
+  };
+}
+
 photoPlacard.onpointerdown = e => {
+  if (!photoState.active || e.target === resizeHandle) return;
+  e.stopPropagation();
+  photoState.mode = 'drag';
+  photoPlacard.setPointerCapture(e.pointerId);
+  const pt = toCanvasCoords(e.clientX, e.clientY);
+  photoState.dragOffsetX = photoState.cx - pt.x;
+  photoState.dragOffsetY = photoState.cy - pt.y;
+};
+
+resizeHandle.onpointerdown = e => {
   if (!photoState.active) return;
   e.stopPropagation();
-  photoState.dragging = true;
-  photoPlacard.setPointerCapture(e.pointerId);
-  const rect = c.getBoundingClientRect();
-  const canvasX = (e.clientX - rect.left) * 720 / rect.width;
-  const canvasY = (e.clientY - rect.top) * 920 / rect.height;
-  photoState.dragOffsetX = photoState.cx - canvasX;
-  photoState.dragOffsetY = photoState.cy - canvasY;
+  photoState.mode = 'resize';
+  resizeHandle.setPointerCapture(e.pointerId);
 };
 
-photoPlacard.onpointermove = e => {
-  if (!photoState.active || !photoState.dragging) return;
-  const rect = c.getBoundingClientRect();
-  const canvasX = (e.clientX - rect.left) * 720 / rect.width;
-  const canvasY = (e.clientY - rect.top) * 920 / rect.height;
-  photoState.cx = Math.max(60, Math.min(660, canvasX + photoState.dragOffsetX));
-  photoState.cy = Math.max(60, Math.min(860, canvasY + photoState.dragOffsetY));
-  renderPhotoPlacard();
-};
-
-function stopPhotoDrag() {
-  photoState.dragging = false;
+function handlePhotoPointerMove(e) {
+  if (!photoState.active || !photoState.mode) return;
+  const pt = toCanvasCoords(e.clientX, e.clientY);
+  if (photoState.mode === 'drag') {
+    photoState.cx = Math.max(40, Math.min(680, pt.x + photoState.dragOffsetX));
+    photoState.cy = Math.max(40, Math.min(880, pt.y + photoState.dragOffsetY));
+    renderPhotoPlacard();
+  } else if (photoState.mode === 'resize') {
+    const dist = Math.hypot(pt.x - photoState.cx, pt.y - photoState.cy) * Math.SQRT2;
+    setPhotoScale((dist * 2) / photoState.baseSize);
+  }
 }
-photoPlacard.onpointerup = stopPhotoDrag;
-photoPlacard.onpointercancel = stopPhotoDrag;
+
+photoPlacard.onpointermove = handlePhotoPointerMove;
+resizeHandle.onpointermove = handlePhotoPointerMove;
+
+function stopPhotoInteraction() {
+  photoState.mode = null;
+}
+photoPlacard.onpointerup = stopPhotoInteraction;
+photoPlacard.onpointercancel = stopPhotoInteraction;
+resizeHandle.onpointerup = stopPhotoInteraction;
+resizeHandle.onpointercancel = stopPhotoInteraction;
 
 photoScaleInput.oninput = () => {
-  const val = +photoScaleInput.value;
-  photoScaleVal.textContent = val;
-  photoState.scale = val / 100;
-  renderPhotoPlacard();
+  setPhotoScale((+photoScaleInput.value) / 100);
 };
 
 function setPhotoShape(shape, btnId) {
